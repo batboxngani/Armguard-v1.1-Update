@@ -52,17 +52,20 @@ COPY project/ .
 # real key is supplied via --env-file .env when starting the container.
 ARG DJANGO_SECRET_KEY=dummy-build-time-key-replace-at-runtime
 ENV DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}
+# production settings refuse to start without ALLOWED_HOSTS; a placeholder is fine at build time
+ARG DJANGO_ALLOWED_HOSTS=localhost
+ENV DJANGO_ALLOWED_HOSTS=${DJANGO_ALLOWED_HOSTS}
 RUN python manage.py collectstatic --noinput --settings=armguard.settings.production
 
 USER armguard
 
 EXPOSE 8000
 
-# Gunicorn: bind to loopback only — Nginx (or a Docker port mapping) should be
-# in front. If you need to expose the port directly (testing only), override:
+# Gunicorn listens on all container interfaces so "-p 8000:8000" works.
+# Put Nginx (or the host firewall) in front for production. If you need to expose the port directly (testing only), override:
 #   docker run --env-file .env -e GUNICORN_BIND=0.0.0.0:8000 -p 8000:8000 armguard-rds
 CMD ["python", "-m", "gunicorn", \
-     "--bind", "127.0.0.1:8000", \
+     "--bind", "0.0.0.0:8000", \
      "--workers", "2", \
      "--timeout", "60", \
      "armguard.wsgi:application"]

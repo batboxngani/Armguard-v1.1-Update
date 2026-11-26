@@ -49,9 +49,6 @@ if exist ".env" (
 echo.
 echo === [5/6] Applying database migrations ===
 cd project
-REM Merge any conflicting migration leaf nodes first (repo ships with two
-REM unmerged branches in the inventory app). --no-input auto-accepts the merge.
-python manage.py makemigrations --merge --no-input
 python manage.py migrate
 cd ..
 

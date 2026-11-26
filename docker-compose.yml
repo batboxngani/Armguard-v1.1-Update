@@ -26,6 +26,8 @@ services:
       - .env
     environment:
       DJANGO_SETTINGS_MODULE: armguard.settings.development
+      # keep the SQLite file on the named volume so it survives container restarts
+      SQLITE_PATH: /app/db/db.sqlite3
     ports:
       - "8000:8000"
     restart: unless-stopped

@@ -73,3 +73,6 @@ et-xmlfile==2.0.0        # openpyxl dependency
 # ── Google Sheets import ────────────────────────────────────────
 gspread>=6.0.0           # Read Google Sheets via service-account credentials
 google-auth>=2.29.0      # OAuth2 / service-account credential support for gspread
+
+# ── ARMGUARD Local (offline desktop app) ─────────────────────────────────────
+waitress==3.0.2         # WSGI server used by armguard_local_server.py on Windows

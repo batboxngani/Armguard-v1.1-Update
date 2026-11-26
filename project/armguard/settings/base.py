@@ -154,7 +154,7 @@ else:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
+            'NAME': Path(os.environ.get('SQLITE_PATH') or (BASE_DIR / 'db.sqlite3')),
             # Reuse the open file handle across requests within each Gunicorn worker
             # process instead of opening+closing on every request.  600 s = 10 min.
             'CONN_MAX_AGE': 600,
