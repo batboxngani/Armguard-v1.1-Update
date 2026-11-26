@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Sync status — ARMGUARD Local{% endblock %}
+{% block page_title %}Local App — Sync{% endblock %}
+{% block page_sub %}This PC ↔ ARMGUARD server{% endblock %}
+{% block content %}
+<style>
+ .lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:1rem}
+ .lt{width:100%;border-collapse:collapse;font-size:.8rem}.lt th{text-align:left;font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:.45rem .55rem;border-bottom:1px solid var(--border)}
+ .lt td{padding:.45rem .55rem;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+ .bdg{display:inline-block;padding:.12rem .5rem;border-radius:999px;font-size:.7rem;font-weight:700}
+ .b-pending{background:rgba(245,158,11,.15);color:#fbbf24}.b-accepted{background:rgba(34,197,94,.15);color:#4ade80}.b-rejected{background:rgba(239,68,68,.15);color:#f87171}
+ code{font-size:.75rem;word-break:break-all}
+</style>
+<div class="lg">
+ <div class="stat-card accent-{% if cfg.online %}green{% else %}red{% endif %}"><div class="stat-label">Server</div>
+  <div class="stat-value" style="font-size:1.4rem">{% if cfg.online %}Online{% else %}Offline{% endif %}</div>
+  <div class="stat-sub">{{ cfg.server_url }}<br>Last contact: {{ cfg.last_ok_at|default:"never" }}</div></div>
+ <div class="stat-card accent-amber"><div class="stat-label">Waiting to sync</div><div class="stat-value">{{ counts.pending }}</div>
+  <div class="stat-sub">{{ counts.accepted }} accepted · {{ counts.rejected }} rejected</div></div>
+ <div class="stat-card accent-blue"><div class="stat-label">Server data on this PC</div>
+  <div class="stat-value" style="font-size:1.1rem">{{ cfg.mirrored_at|default:"not downloaded" }}</div>
+  <div class="stat-sub">Refreshed automatically whenever the server's data changes.</div></div>
+</div>
+{% if cfg.last_error %}<div class="alert alert-warning" style="margin-bottom:1rem">{{ cfg.last_error }}</div>{% endif %}
+<div class="card mb-2">
+ <form method="post" action="{% url 'offline:sync' %}" style="display:inline">{% csrf_token %}
+  <button class="btn btn-primary" type="submit"><i class="fa-solid fa-rotate"></i> Sync now</button></form>
+ {% if is_staff %}<a class="btn" href="{% url 'offline:setup' %}" style="margin-left:.5rem"><i class="fa-solid fa-plug"></i> Connection settings</a>
+ <form method="post" action="{% url 'offline:quit' %}" style="display:inline;margin-left:.5rem" onsubmit="return confirm('Stop ARMGUARD Local? Unsynced transactions stay saved.')">{% csrf_token %}
+  <button class="btn" type="submit"><i class="fa-solid fa-power-off"></i> Quit app</button></form>{% endif %}
+ <p style="font-size:.78rem;color:var(--muted);margin:.8rem 0 0">Transactions you save in ARMGUARD Local are applied here straight away and queued for the server.
+ The server re-checks every rule. <b>Rejected</b> means the server refused it (for example, the firearm was issued on another PC meanwhile) —
+ the local copy is then refreshed from the server and the transaction must be recorded again if still needed.</p>
+</div>
+<div class="card"><table class="lt"><thead><tr><th>Recorded</th><th>Transaction</th><th>Operator</th><th>Status</th><th>Server #</th><th>Server message</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.created_at|date:"Y-m-d H:i" }}</td><td>{{ r.summary }}</td><td>{{ r.operator }}</td>
+<td><span class="bdg b-{{ r.status }}">{{ r.status }}</span></td><td>{% if r.server_transaction_id %}#{{ r.server_transaction_id }}{% endif %}</td><td>{{ r.error }}</td></tr>
+{% empty %}<tr><td colspan="6" style="color:var(--muted)">No transactions recorded on this PC yet.</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="card" style="font-size:.78rem;color:var(--muted)">This PC — MAC <code>{{ mac }}</code> · App hash <code>{{ app_hash }}</code></div>
+{% endblock %}

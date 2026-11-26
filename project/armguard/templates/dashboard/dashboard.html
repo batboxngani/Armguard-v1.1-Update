@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% load humanize static %}
+
+{% block title %}Dashboard — ARMGUARD{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_sub %}Overview &amp; real-time status{% endblock %}
+
+{% block topbar_actions %}
+{# Removed New Transaction button #}
+{% endblock %}
+
+{% block content %}
+<style>
+  .analytics-table th { color: #fff !important; }
+  .analytics-table td { color: #fff !important; }
+  .stat-label { color: #fff !important; }
+  .stat-value { color: #fff !important; }
+  .dash-section-heading { color: #fff !important; }
+  /* muted labels ("available", "issued", etc.) — readable in night mode */
+  [data-theme="light"] .analytics-table tbody td { color: #0d1f35 !important; }
+  [data-theme="light"] .stat-value { color: #0d1f35 !important; }
+  [data-theme="light"] .dash-section-heading { color: #0d1f35 !important; }
+  .nom-link {
+    color: inherit;
+    text-decoration: none;
+    display: inline-block;
+    transition: color .18s, transform .15s, letter-spacing .15s;
+    cursor: pointer;
+  }
+  .nom-link:hover {
+    color: #2563eb;
+    transform: translateX(3px);
+    letter-spacing: .01em;
+  }
+</style>
+
+<!-- ── Stat Cards ────────────────────────────────────────────────────────── -->
+<div class="stat-grid mb-2">
+
+  <style>
+  .stat-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))!important}
+  .stat-card{min-width:0;overflow:hidden}
+  .stat-card .stat-sub{width:100%;display:flex;flex-direction:column;gap:3px;font-size:.74rem}
+  .stat-card .kv{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;width:100%;white-space:nowrap}
+  .stat-card .kv b{font-variant-numeric:tabular-nums;color:var(--text)}
+  .stat-card .note{color:var(--muted);font-size:.66rem;margin-top:2px;white-space:normal;line-height:1.3}
+  .fa-grid{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.72rem;font-variant-numeric:tabular-nums}
+  .fa-grid th{color:var(--muted)!important;font-weight:600;font-size:.62rem;text-transform:uppercase;letter-spacing:.03em;padding:0 0 3px;text-align:right}
+  .fa-grid th:first-child,.fa-grid td:first-child{text-align:left;width:30%}
+  .fa-grid td{padding:2px 0;text-align:right;white-space:nowrap}
+  .fa-grid .av{color:#22c55e!important}.fa-grid .is{color:#f97316!important}.fa-grid .ot{color:var(--muted)!important}
+</style>
+
+<div class="stat-card accent-blue">
+    <div class="stat-label">Personnel</div>
+    <div class="stat-value" id="card-personnel-total">{{ total_personnel|intcomma }}</div>
+    <div class="stat-sub">
+      <div class="kv"><span style="color:#22c55e">Officers</span><b id="card-personnel-officers">{{ officers_count|intcomma }}</b></div>
+      <div class="kv"><span style="color:#ef4444">Enlisted</span><b id="card-personnel-enlisted">{{ enlisted_count|intcomma }}</b></div>
+      <div class="kv"><span style="color:var(--muted)">Inactive</span><b id="card-personnel-inactive">{{ inactive_personnel|intcomma }}</b></div>
+      <div class="note">Total = active personnel</div>
+    </div>
+  </div>
+
+  <div class="stat-card accent-indigo">
+    <div class="stat-label">Firearms</div>
+    <div class="stat-value" id="card-firearms-total">{{ total_firearms|intcomma }}</div>
+    <div class="stat-sub">
+      <table class="fa-grid">
+        <thead><tr><th></th><th>Total</th><th>Avail</th><th>Issued</th><th>Other</th></tr></thead>
+        <tbody>
+          <tr><td style="color:#a855f7!important">Pistol</td><td class="" id="card-firearms-pistol-total">{{ total_pistols|intcomma }}</td><td class="av" id="card-firearms-pistol-avail">{{ pistols_available|intcomma }}</td><td class="is" id="card-firearms-pistol-issued">{{ pistols_issued|intcomma }}</td><td class="ot" id="card-firearms-pistol-other">{{ pistols_other|intcomma }}</td></tr>
+          <tr><td style="color:#eab308!important">Rifle</td><td class="" id="card-firearms-rifle-total">{{ total_rifles|intcomma }}</td><td class="av" id="card-firearms-rifle-avail">{{ rifles_available|intcomma }}</td><td class="is" id="card-firearms-rifle-issued">{{ rifles_issued|intcomma }}</td><td class="ot" id="card-firearms-rifle-other">{{ rifles_other|intcomma }}</td></tr>
+        </tbody>
+      </table>
+      <div class="note">Other = maintenance / turn-in / lost</div>
+    </div>
+  </div>
+
+  <div class="stat-card accent-blue">
+    <div class="stat-label">Issued Firearms</div>
+    <div class="stat-value" id="card-issued-total">{{ total_issued|intcomma }}</div>
+    <div class="stat-sub">
+      <div class="kv"><span style="color:#a855f7">Pistol</span><b id="card-issued-pistol">{{ pistols_issued|intcomma }}</b></div>
+      <div class="kv"><span style="color:#eab308">Rifle</span><b id="card-issued-rifle">{{ rifles_issued|intcomma }}</b></div>
+      <div class="kv"><span style="color:#f97316">TR</span><b id="card-issued-tr">{{ issued_TR|intcomma }}</b></div>
+      <div class="kv"><span style="color:#3b82f6">PAR</span><b id="card-issued-par">{{ issued_PAR|intcomma }}</b></div>
+    </div>
+  </div>
+
+  <div class="stat-card accent-green">
+    <div class="stat-label">Transactions Today</div>
+    <div class="stat-value" id="card-txn-total">{{ total_transactions_today|intcomma }}</div>
+    <div class="stat-sub">
+      <div class="kv"><span style="color:#f59e0b">Withdrawals</span><b id="card-txn-withdrawals">{{ withdrawals_today|intcomma }}</b></div>
+      <div class="kv"><span style="color:#22c55e">Returns</span><b id="card-txn-returns">{{ returns_today|intcomma }}</b></div>
+      <div class="kv"><span style="color:var(--muted)">Firearms out</span><b id="card-txn-fw">{{ firearms_withdrawn_today|intcomma }}</b></div>
+      <div class="kv"><span style="color:var(--muted)">Firearms in</span><b id="card-txn-fr">{{ firearms_returned_today|intcomma }}</b></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Analytics tables ─────────────────────────────────────────────────── -->
+<style>
+  .an-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1rem;align-items:start}
+  @media (max-width:1200px){.an-grid{grid-template-columns:minmax(0,1fr)}}
+  .an-box{background:var(--card);border:1px solid var(--border);border-top:3px solid var(--ac);border-radius:var(--radius);padding:.75rem .85rem;min-width:0}
+  .an-title{margin:0 0 .5rem;font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text)!important}
+  .an-scroll{overflow-x:auto;max-width:100%}
+  .an-table{width:100%;border-collapse:collapse;font-size:.74rem;font-variant-numeric:tabular-nums}
+  .an-table th{background:color-mix(in srgb,var(--ac) 22%,transparent);color:#fff!important;font-weight:700;font-size:.62rem;letter-spacing:.04em;
+               text-transform:uppercase;padding:5px 6px;border:1px solid rgba(255,255,255,.08);text-align:center;white-space:nowrap}
+  .an-table th.grp{background:color-mix(in srgb,var(--ac) 38%,transparent)}
+  .an-table th.nom,.an-table td.nom{text-align:left}
+  .an-table td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.06);white-space:nowrap}
+  .an-table td.nom{max-width:240px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+  .an-table td.n{text-align:right}
+  .an-table tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
+  .an-table tbody tr:hover{background:color-mix(in srgb,var(--ac) 10%,transparent)}
+  .an-table td.zero{opacity:.35}
+  .an-table td.is.nz{color:#fb923c!important;font-weight:700}
+  .an-table td.warn.nz{color:#fbbf24!important;font-weight:700}
+  .an-table td.bad.nz{color:#f87171!important;font-weight:700}
+  .an-table tfoot td{background:color-mix(in srgb,var(--ac) 45%,transparent);color:#fff!important;font-weight:700;border-top:2px solid var(--ac);padding:5px 6px}
+  .an-table tfoot td.nom{text-transform:uppercase;letter-spacing:.06em;font-size:.66rem}
+  [data-theme="light"] .an-table td{border-bottom-color:rgba(0,0,0,.06)}
+  [data-theme="light"] .an-table th{color:#0d1f35!important}
+  [data-theme="light"] .an-title{color:#0d1f35!important}
+</style>
+<div class="an-grid">
+  <div style="display:flex;flex-direction:column;gap:1rem;min-width:0">
+  <section class="an-box" style="--ac:#1867d4">
+    <h3 class="an-title">Firearm Analytics</h3>
+    <div class="an-scroll">
+    {% if inventory_rows %}
+    <table class="an-table" id="tbl-inventory">
+      <thead>
+        <tr><th rowspan="2" class="nom">Nomenclature</th><th colspan="2" class="grp">Quantity</th><th colspan="3" class="grp">Issued</th><th colspan="4" class="grp">Condition</th></tr>
+        <tr><th class="sub">Possessed</th><th class="sub">On stock</th><th class="sub">Total</th><th class="sub">PAR</th><th class="sub">TR</th><th class="sub">Serv.</th><th class="sub">Unserv.</th><th class="sub">Lost</th><th class="sub">Tampered</th></tr>
+      </thead>
+      <tbody id="tbl-inventory-body">
+        {% for row in inventory_rows %}
+        <tr><td class="nom"><a href="{{ row.list_url }}" class="nom-link" title="{{ row.nomenclature }}">{{ row.nomenclature }}</a></td><td class="n ">{{ row.possessed|intcomma }}</td><td class="n ok">{{ row.on_stock|intcomma }}</td><td class="n is">{{ row.issued|intcomma }}</td><td class="n is">{{ row.issued_par|intcomma }}</td><td class="n is">{{ row.issued_tr|intcomma }}</td><td class="n ok">{{ row.serviceable|intcomma }}</td><td class="n warn">{{ row.unserviceable|intcomma }}</td><td class="n bad">{{ row.lost|intcomma }}</td><td class="n bad">{{ row.tampered|intcomma }}</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot id="tbl-inventory-foot">
+        <tr><td class="nom">Sub-total</td><td class="n">{{ inventory_totals.possessed|intcomma }}</td><td class="n">{{ inventory_totals.on_stock|intcomma }}</td><td class="n">{{ inventory_totals.issued|intcomma }}</td><td class="n">{{ inventory_totals.issued_par|intcomma }}</td><td class="n">{{ inventory_totals.issued_tr|intcomma }}</td><td class="n">{{ inventory_totals.serviceable|intcomma }}</td><td class="n">{{ inventory_totals.unserviceable|intcomma }}</td><td class="n">{{ inventory_totals.lost|intcomma }}</td><td class="n">{{ inventory_totals.tampered|intcomma }}</td></tr>
+      </tfoot>
+    </table>
+    {% else %}<div class="empty-state"><p>No firearm records found.</p></div>{% endif %}
+    </div>
+  </section>
+  <section class="an-box" style="--ac:#0ca678">
+    <h3 class="an-title">Ammunition Analytics</h3>
+    <div class="an-scroll">
+    {% if ammo_rows %}
+    <table class="an-table" id="tbl-ammo">
+      <thead>
+        <tr><th rowspan="2" class="nom">Nomenclature</th><th colspan="2" class="grp">Rounds</th><th colspan="3" class="grp">Issued</th><th colspan="3" class="grp">Condition</th></tr>
+        <tr><th class="sub">Possessed</th><th class="sub">On stock</th><th class="sub">Total</th><th class="sub">PAR</th><th class="sub">TR</th><th class="sub">Serv.</th><th class="sub">Unserv.</th><th class="sub">Lost</th></tr>
+      </thead>
+      <tbody id="tbl-ammo-body">
+        {% for row in ammo_rows %}
+        <tr><td class="nom"><a href="{{ row.list_url }}" class="nom-link" title="{{ row.nomenclature }}">{{ row.nomenclature }}</a></td><td class="n ">{{ row.basic_load|intcomma }}</td><td class="n ok">{{ row.on_hand|intcomma }}</td><td class="n is">{{ row.issued|intcomma }}</td><td class="n is">{{ row.issued_par|intcomma }}</td><td class="n is">{{ row.issued_tr|intcomma }}</td><td class="n ok">{{ row.serviceable|intcomma }}</td><td class="n warn">{{ row.unserviceable|intcomma }}</td><td class="n bad">{{ row.lost|intcomma }}</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot id="tbl-ammo-foot">
+        <tr><td class="nom">Sub-total</td><td class="n">{{ ammo_totals.basic_load|intcomma }}</td><td class="n">{{ ammo_totals.on_hand|intcomma }}</td><td class="n">{{ ammo_totals.issued|intcomma }}</td><td class="n">{{ ammo_totals.issued_par|intcomma }}</td><td class="n">{{ ammo_totals.issued_tr|intcomma }}</td><td class="n">{{ ammo_totals.serviceable|intcomma }}</td><td class="n">{{ ammo_totals.unserviceable|intcomma }}</td><td class="n">{{ ammo_totals.lost|intcomma }}</td></tr>
+      </tfoot>
+    </table>
+    {% else %}<div class="empty-state"><p>No ammunition records found.</p></div>{% endif %}
+    </div>
+  </section>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:1rem;min-width:0">
+  <section class="an-box" style="--ac:#7c3aed">
+    <h3 class="an-title">Accessories Analytics</h3>
+    <div class="an-scroll">
+    {% if accessory_rows %}
+    <table class="an-table" id="tbl-accessory">
+      <thead>
+        <tr><th rowspan="2" class="nom">Nomenclature</th><th colspan="2" class="grp">Quantity</th><th colspan="3" class="grp">Issued</th></tr>
+        <tr><th class="sub">Possessed</th><th class="sub">On stock</th><th class="sub">Total</th><th class="sub">PAR</th><th class="sub">TR</th></tr>
+      </thead>
+      <tbody id="tbl-accessory-body">
+        {% for row in accessory_rows %}
+        <tr><td class="nom"><a href="{{ row.list_url }}" class="nom-link" title="{{ row.nomenclature }}">{{ row.nomenclature }}</a></td><td class="n ">{{ row.possessed|intcomma }}</td><td class="n ok">{{ row.on_stock|intcomma }}</td><td class="n is">{{ row.issued|intcomma }}</td><td class="n is">{{ row.issued_par|intcomma }}</td><td class="n is">{{ row.issued_tr|intcomma }}</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot id="tbl-accessory-foot">
+        <tr><td class="nom">Sub-total</td><td class="n">{{ accessory_totals.possessed|intcomma }}</td><td class="n">{{ accessory_totals.on_stock|intcomma }}</td><td class="n">{{ accessory_totals.issued|intcomma }}</td><td class="n">{{ accessory_totals.issued_par|intcomma }}</td><td class="n">{{ accessory_totals.issued_tr|intcomma }}</td></tr>
+      </tfoot>
+    </table>
+    {% else %}<div class="empty-state"><p>No accessory records found.</p></div>{% endif %}
+    </div>
+  </section>
+  <section class="an-box" style="--ac:#1d4ed8">
+    <h3 class="an-title">Magazine Analytics</h3>
+    <div class="an-scroll">
+    {% if magazine_rows %}
+    <table class="an-table" id="tbl-magazine">
+      <thead>
+        <tr><th rowspan="2" class="nom">Nomenclature</th><th colspan="2" class="grp">Quantity</th><th colspan="3" class="grp">Issued</th></tr>
+        <tr><th class="sub">Possessed</th><th class="sub">On stock</th><th class="sub">Total</th><th class="sub">PAR</th><th class="sub">TR</th></tr>
+      </thead>
+      <tbody id="tbl-magazine-body">
+        {% for row in magazine_rows %}
+        <tr><td class="nom"><a href="{{ row.list_url }}" class="nom-link" title="{{ row.nomenclature }}">{{ row.nomenclature }}</a></td><td class="n ">{{ row.possessed|intcomma }}</td><td class="n ok">{{ row.on_stock|intcomma }}</td><td class="n is">{{ row.issued|intcomma }}</td><td class="n is">{{ row.issued_par|intcomma }}</td><td class="n is">{{ row.issued_tr|intcomma }}</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot id="tbl-magazine-foot">
+        <tr><td class="nom">Sub-total</td><td class="n">{{ magazine_totals.possessed|intcomma }}</td><td class="n">{{ magazine_totals.on_stock|intcomma }}</td><td class="n">{{ magazine_totals.issued|intcomma }}</td><td class="n">{{ magazine_totals.issued_par|intcomma }}</td><td class="n">{{ magazine_totals.issued_tr|intcomma }}</td></tr>
+      </tfoot>
+    </table>
+    {% else %}<div class="empty-state"><p>No magazine records found.</p></div>{% endif %}
+    </div>
+  </section>
+  </div>
+</div>
+
+<span id="dashboard-poll-meta" data-url="{% url 'dashboard-cards-json' %}" hidden></span>
+<span id="dashboard-tables-poll-meta" data-url="{% url 'dashboard-tables-json' %}" hidden></span>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/dashboard_cards.js' %}?v=3"></script>
+<script src="{% static 'js/dashboard_tables.js' %}?v=3"></script>
+{% endblock %}

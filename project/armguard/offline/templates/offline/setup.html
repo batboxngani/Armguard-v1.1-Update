@@ -1,0 +1,35 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect — ARMGUARD Local</title>
+<link rel="stylesheet" href="{% static 'css/main.css' %}">
+<link rel="stylesheet" href="{% static 'css/fontawesome/all.min.css' %}">
+<style>
+ body{background:#0b1324;color:#e6edf7;font-family:Segoe UI,Arial,sans-serif;margin:0}
+ .wrap{max-width:640px;margin:6vh auto;padding:0 1rem}
+ .card{background:#16233d;border:1px solid #25385c;border-radius:.7rem;padding:1.3rem 1.4rem;margin-bottom:1rem}
+ h1{font-size:1.25rem;margin:.2rem 0 .3rem} .muted{color:#8fa3bf;font-size:.83rem;line-height:1.5}
+ label{display:block;font-size:.8rem;color:#8fa3bf;margin:.75rem 0 .25rem}
+ input{width:100%;box-sizing:border-box;background:#0b1528;color:#e6edf7;border:1px solid #33496e;border-radius:.4rem;padding:.55rem .7rem;font-size:.9rem}
+ code{background:#0b1528;padding:.2rem .45rem;border-radius:.3rem;font-size:.8rem;word-break:break-all;display:inline-block;margin-top:.15rem}
+ .btn{background:#2563eb;color:#fff;border:0;border-radius:.4rem;padding:.6rem 1.2rem;font-weight:700;cursor:pointer;margin-top:1rem;font-size:.9rem}
+ .err{background:#450a0a;border:1px solid #b91c1c;color:#fecaca;padding:.6rem .8rem;border-radius:.45rem;margin-bottom:1rem;font-size:.86rem}
+ ol{padding-left:1.2rem;margin:.4rem 0} li{margin:.25rem 0}
+</style></head><body><div class="wrap">
+<div class="card"><div style="display:flex;gap:.8rem;align-items:center">
+ <img src="{% static 'images/logo.png' %}" alt="" style="height:44px">
+ <div><h1>ARMGUARD Local</h1><div class="muted">Runs ARMGUARD on this PC. Keeps working when the server is down and sends everything to the server when it's back.</div></div></div></div>
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+<div class="card"><b>1 · Register this PC on the server</b>
+ <div class="muted">In ARMGUARD on the server: <b>Django Admin → Local App clients → Add</b>.</div>
+ <label>This PC's MAC address</label><code>{{ mac }}</code>
+ <label>App hash</label><code>{{ app_hash }}</code>
+ <div class="muted" style="margin-top:.6rem">Set <b>Service user</b> to an account that may create transactions, save, and copy the API key shown at the top.</div></div>
+<form method="post" class="card">{% csrf_token %}<b>2 · Connect</b>
+ <label>Server URL</label><input name="server_url" value="{{ cfg.server_url }}" placeholder="https://192.168.1.100" required>
+ <label>API key {% if cfg.api_key_enc %}(saved — leave blank to keep){% endif %}</label>
+ <input name="api_key" type="password" autocomplete="off" placeholder="agl_…" {% if not cfg.api_key_enc %}required{% endif %}>
+ <label>Server certificate (.crt) for a self-signed HTTPS server — optional</label><input name="ca_file" value="{{ cfg.ca_file }}">
+ <button class="btn" type="submit"><i class="fa-solid fa-plug"></i> Connect &amp; download data</button>
+ <div class="muted" style="margin-top:.8rem">The first connection downloads personnel, inventory, users, settings and transaction history from the server.
+ After that this PC works on its own, and you sign in with your normal ARMGUARD account.</div></form>
+</div></body></html>

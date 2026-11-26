@@ -1,0 +1,6 @@
+build/
+build_env/
+dist/
+*.spec
+local_data.sqlite3
+__pycache__/
