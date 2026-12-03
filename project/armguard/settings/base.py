@@ -323,7 +323,11 @@ except ImportError:
 
 # L7 FIX: Security headers safe to set in all environments.
 SECURE_BROWSER_XSS_FILTER = True
-X_FRAME_OPTIONS = 'SAMEORIGIN'  # Allow self-framing for TR/PDF iframes; external clickjacking still blocked
+# SEC-03 note: this setting has no effect because XFrameOptionsMiddleware is
+# NOT enabled in MIDDLEWARE below. Clickjacking protection is actually provided
+# by ContentSecurityPolicyMiddleware's `frame-ancestors 'none'` directive.
+# Left here only as documentation of intent; do not rely on it for protection.
+X_FRAME_OPTIONS = 'SAMEORIGIN'
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
 # ---------------------------------------------------------------------------

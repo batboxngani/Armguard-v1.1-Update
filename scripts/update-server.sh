@@ -37,7 +37,7 @@ ENV_FILE="$DEPLOY_DIR/.env"
 SERVICE_NAME="armguard-gunicorn"
 LOG_DIR="/var/log/armguard"
 BRANCH="main"
-REPO_URL="https://github.com/september192016143-cyber/ARMGUARD_RDS_V1.git"
+REPO_URL="git@github.com:BatBox-Niko/ARMGUARD_RDS_V1-main.git"
 TIMESTAMP="$(date +%Y%m%d_%H%M%S)"
 
 # ---------------------------------------------------------------------------

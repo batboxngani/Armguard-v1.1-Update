@@ -118,7 +118,10 @@ def _get_device_from_session(request):
 
 
 def _client_ip(request):
-    xff = request.META.get('HTTP_X_FORWARDED_FOR', '').split(',')[0].strip()
+    # Use the LAST entry in X-Forwarded-For, which is appended by our trusted
+    # Nginx reverse proxy based on the real TCP connection. The FIRST entry is
+    # client-supplied and trivially spoofable (SEC-01 fix).
+    xff = request.META.get('HTTP_X_FORWARDED_FOR', '').split(',')[-1].strip()
     return xff or request.META.get('REMOTE_ADDR') or None
 
 

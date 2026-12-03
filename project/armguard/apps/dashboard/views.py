@@ -9,7 +9,13 @@ from django.conf import settings
 from armguard.utils.permissions import can_view_inventory as _can_view_inv
 
 
-# ── Nomenclature & ordering constants (mirrors RDS core/views.py) ──────────
+# ── Nomenclature & ordering constants ───────────────────────────────────────
+# QUAL-03 note: this display-nomenclature mapping (short model name -> full
+# military nomenclature string) does not exist anywhere else in the codebase.
+# inventory/models.py has PISTOL_MODELS/RIFLE_MODELS (raw choice values) and a
+# separate _PISTOL_CODE_MAP (short item-ID codes) — neither is this mapping,
+# so there is no single source of truth to import from yet. Kept here as the
+# sole definition; if a shared source is introduced later, point both here.
 _NOMENCLATURE = {
     'Glock 17 9mm':              'Pistol, 9mm: Glock 17',
     'M1911 Cal.45':              'Pistol, Cal.45: M1911',
